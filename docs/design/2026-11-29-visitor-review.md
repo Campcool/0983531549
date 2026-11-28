@@ -47,6 +47,6 @@ A 為局部片段改作，不是整套卡片匯入；B 僅供比較。MIT 全文
 
 - 不改個人 LINE／電話、19服務值、12相簿109照片／2影片、原前後配對、評論2026-09-11快照、服務地區與依需求報價；GA4 ID仍空，analytics／InquiryChecklist／inquiry.js均未改。沒有個資放進網址／事件／儲存，沒有正式訂單或 LINE 發訊。
 - 管理頁與share原noindex保留，robots與DNS／Pages來源不調整。
-- 舊 Cloudflare `Workers Builds: campcool-website` 在基準 main已失敗，與 GitHub Pages 門禁分開；本輪未查 Cloudflare 詳細log，不猜原因。
+- 歷史盤查記錄的舊 Cloudflare `Workers Builds: campcool-website` 失敗與 GitHub Pages 分開。11/29重新讀回本輪基準 main `6656ef6f` 的 check `140619178154` 為 success；本輪PR／新main的結果仍另讀回。本輪未查Cloudflare詳細log，不猜歷史失敗原因，也不沿用舊失敗宣稱目前仍失敗。
 - 真機 iOS／Android／LINE webview、實際客服收件、Google商家／GSC／GA4後台、CrUX、排名、AI引用與成交成效未驗。
 - 回退使用本輪 commit 的 revert 並跑既有門禁，不刪照片或改正式資料。最終 CI／SHA／發布／二次實連結果以本輪 PR 的讀回證據為準；本文件不預稱尚未執行的檢查已通過。

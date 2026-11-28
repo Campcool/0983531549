@@ -345,7 +345,7 @@ intrinsic size 的 `loading="lazy"` 圖片高度為 0；IntersectionObserver 永
 
 - 已實作：三服務頁閱讀導航／主操作／服務切換、首頁摘要、共用header與dock帶服務、相簿開閉狀態對應、已安排服務的後續聯絡；本機lint／build／素材／搜尋產物通過。
 - 發布門禁：本輪PR須保留完整Linux Chromium／Firefox與macOS WebKit（含影片播放）；main/push精確SHA、實際deploy及同run artifact比對成功後，至少三分鐘再二次正式連線。最終結果寫本輪PR，不以PR deploy skipped假稱發布。
-- 未驗延續：真機／LINE webview、客服實際收件、GSC／商家後台、自有GA4 ID與營運成效。原Cloudflare外部檢查失敗另案，不混為Pages失敗或猜根因。
+- 未驗延續：真機／LINE webview、客服實際收件、GSC／商家後台、自有GA4 ID與營運成效。Cloudflare歷史外部檢查失敗另案；本輪重新讀回基準6656ef6f的Cloudflare check140619178154為success，當前PR／新main另核對，不沿用舊失敗或猜根因。
 
 
 ### 2026-10-29 洗地打蠟照片待辦
