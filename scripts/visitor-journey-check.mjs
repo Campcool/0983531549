@@ -86,6 +86,8 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
     assert.equal(await raw.locator('.service-reading-nav a').count(), 4)
     assert.equal(await raw.locator('.service-inquiry-button').getAttribute('href'), `/?service=${service}#inquiry-checklist`)
     await raw.locator('.service-reading-nav a[href="#service-cost"]').click()
+    await waitForReadingPosition(raw, '#service-cost')
+    console.log(`${browser}/${width}/${slug}: no-JS cost anchor settled`)
     assert(await raw.locator('#service-cost h2').isVisible())
     // Follow the adjacent action after reading cost; separately test the opening CTA
     // on a fresh document, without competing offscreen smooth-scroll operations.
@@ -100,4 +102,21 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
     assert(await raw.locator('.inquiry-fallback').isVisible())
   }
   await context.close()
+}
+
+
+async function waitForReadingPosition(page, selector) {
+  // Observe the native smooth-scroll end rather than racing its next animation frame.
+  // This does not change motion preferences, force a click or mutate the document.
+  let previous = null
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const position = await page.locator(selector).evaluate(e => ({
+      top:e.getBoundingClientRect().top,
+      clearance:document.querySelector('.site-header').getBoundingClientRect().bottom,
+    }))
+    if (previous !== null && Math.abs(position.top - previous) < .25 && position.top >= position.clearance && position.top < position.clearance + 80) return
+    previous = position.top
+    await new Promise(resolve => setTimeout(resolve, 50))
+  }
+  throw new Error(`Native reading anchor did not settle below the header: ${selector}`)
 }
