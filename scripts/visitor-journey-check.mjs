@@ -87,11 +87,17 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
     assert.equal(await raw.locator('.service-inquiry-button').getAttribute('href'), `/?service=${service}#inquiry-checklist`)
     await raw.locator('.service-reading-nav a[href="#service-cost"]').click()
     assert(await raw.locator('#service-cost h2').isVisible())
-    await raw.locator('.service-inquiry-button').click()
+    // Follow the adjacent action after reading cost; separately test the opening CTA
+    // on a fresh document, without competing offscreen smooth-scroll operations.
+    await raw.locator('#service-cost .context-link').click()
     await raw.waitForURL(`**/?service=${service}#inquiry-checklist`)
     assert.equal(await raw.locator('.inquiry-form').count(), 0)
     assert(await raw.locator('.inquiry-fallback').isVisible())
     assert.match(await raw.locator('.inquiry-fallback a').getAttribute('href'), /chenli0775/)
+    await raw.goto(`${base}/services/${slug}/`)
+    await raw.locator('.service-inquiry-button').focus(); await raw.keyboard.press('Enter')
+    await raw.waitForURL(`**/?service=${service}#inquiry-checklist`)
+    assert(await raw.locator('.inquiry-fallback').isVisible())
   }
   await context.close()
 }
