@@ -1,5 +1,6 @@
 import React from 'react'
 import { Phone } from 'lucide-react'
+import { inquiryHref } from './inquiry.js'
 
 const assetPath = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
 const lineUrl = 'https://line.me/R/ti/p/~chenli0775'
@@ -26,7 +27,7 @@ const SocialBrandIcon = ({ type, size }) => (
   />
 )
 
-export function SiteHeader({ currentPage = 'home' }) {
+export function SiteHeader({ currentPage = 'home', service = '' }) {
   const [menuOpen, setMenuOpen] = React.useState(false)
   const isCasesPage = currentPage === 'cases'
   const isSubpage = currentPage !== 'home'
@@ -54,7 +55,7 @@ export function SiteHeader({ currentPage = 'home' }) {
           const isCurrent = isCasesPage && item.id === 'cases'
           const href = item.id === 'cases'
             ? (isCasesPage ? '#album-finder' : `${import.meta.env.BASE_URL}cases/`)
-            : sectionHref(item.id)
+            : item.id === 'inquiry-checklist' && isSubpage ? inquiryHref(service) : sectionHref(item.id)
 
           return (
             <a

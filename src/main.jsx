@@ -452,7 +452,11 @@ export function App() {
             依現場材質、髒污與施工條件評估。點選清潔項目，就能接著詢問。
           </SectionIntro>
           <nav className="service-topic-links" aria-label="清潔服務詳細說明">
-            {servicePages.map(service => <a className="context-link" key={service.slug} href={`/services/${service.slug}/`}>{service.name}範圍與費用評估</a>)}
+            {servicePages.map(service => <article className="service-guide" key={service.slug}>
+              <h3>{service.name}</h3>
+              <p>{service.summary}</p>
+              <a className="context-link" href={`/services/${service.slug}/`}>{service.name}範圍與費用評估</a>
+            </article>)}
           </nav>
           <div className="service-category-grid">
             {serviceGroups.map((group) => {
@@ -525,6 +529,18 @@ export function App() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="section followup-section" id="existing-booking" aria-labelledby="followup-title" data-track-area="followup">
+          <div>
+            <h2 id="followup-title">已聯絡或已安排服務？</h2>
+            <p>補充照片、想調整時間或確認清潔內容，請接續原本的 LINE 對話，告知原約定日期與需要調整的事項，再由雙方確認安排。</p>
+            <p>完工時一起檢查重點區域；需要補強或有疑問的地方，請向現場人員說明。</p>
+          </div>
+          <div className="context-links">
+            <a className="context-link" href={lineUrl} target="_blank" rel="noreferrer">接續原 LINE 對話</a>
+            <a className="context-link" href={phoneUrl}>0983-531-549</a>
+          </div>
         </section>
 
         <section className="section case-section" id="cases" data-track-area="works">

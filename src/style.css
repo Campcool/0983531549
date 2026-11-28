@@ -541,4 +541,13 @@ select {
 }
 .process-section :focus-visible, .final-cta :focus-visible { outline-color: white; }
 
-.service-topic-links{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:0 0 1.5rem}.service-topic-links a{min-height:44px}
+.service-topic-links { display: grid; gap: 1.25rem; margin-bottom: 2rem; }
+.service-guide { display: flex; flex-direction: column; padding: 1.25rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); }
+.service-guide h3 { font-size: 1.25rem; }
+.service-guide p { font-size: 1rem; line-height: 1.85; }
+.service-guide .context-link { margin-top: auto; min-height: 48px; font-size: .95rem; }
+.followup-section { border-block: 1px solid var(--color-border); background: var(--color-bg-soft); }
+.followup-section > div { max-width: 52rem; }
+.followup-section .context-links { gap: .5rem 1.5rem; }
+.followup-section .context-link { min-height: 48px; }
+@media (min-width: 900px) { .service-topic-links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

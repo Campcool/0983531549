@@ -304,7 +304,7 @@ export function CasesApp() {
   return (
     <div className="site-shell cases-page">
       <a className="skip-link" href="#main-content">跳到主要內容</a>
-      <SiteHeader currentPage="cases" />
+      <SiteHeader currentPage="cases" service={albumServices[openAlbum]} />
 
       <main id="main-content" tabIndex={-1}>
         <noscript><p className="section">您目前可閱讀案例摘要；篩選與相簿展開需啟用 JavaScript。也可直接用 LINE 或電話詢問。</p></noscript>
@@ -564,7 +564,7 @@ export function CasesApp() {
         </section>
       </main>
 
-      <ContactDock />
+      <ContactDock service={albumServices[openAlbum]} />
       <footer className="site-footer">
         <span>潔淨坊清潔工作室</span>
         <span>案例相簿</span>
