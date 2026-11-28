@@ -1,5 +1,6 @@
 import { run, assert } from './browser-harness.mjs'
 import { checkInquiry } from './inquiry-check.mjs'
+import { checkVisitorJourney } from './visitor-journey-check.mjs'
 
 await run(async (page, base, width, output, browser) => {
   for (const [slug, service] of [['home-cleaning', 'home'], ['post-renovation', 'renovation'], ['move-in-out', 'move-in']]) {
@@ -122,4 +123,5 @@ await run(async (page, base, width, output, browser) => {
   await page.locator('.assurance-strip').scrollIntoViewIfNeeded()
   await page.screenshot({ path:`${output}/${browser}-${width}-context-links.png` })
   await checkInquiry(page, base, width, output, browser)
+  await checkVisitorJourney(page, base, width, output, browser)
 }, ['/', '/cases/', '/services/home-cleaning/', '/services/post-renovation/', '/services/move-in-out/'], 'dist')

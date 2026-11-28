@@ -32,6 +32,7 @@ for page in list(expected.values()):
         expected[path] = root / path.lstrip('/')
 expected['/cases/site-cleaning-hero.jpg'] = root / 'cases/site-cleaning-hero.jpg'
 expected['/cases/manage/'] = root / 'cases/manage/index.html'
+expected['/THIRD-PARTY-NOTICES.txt'] = root / 'THIRD-PARTY-NOTICES.txt'
 
 for attempt in range(1, 11):
     try:

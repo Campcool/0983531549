@@ -1,10 +1,10 @@
 import { ClipboardList, Phone } from 'lucide-react'
 import { InquiryLink } from './InquiryLink.jsx'
 
-export function ContactDock() {
+export function ContactDock({ service = '' }) {
   return (
     <nav className="mobile-contact-dock" aria-label="快速聯絡" data-track-area="dock">
-      <InquiryLink className="dock-inquiry">
+      <InquiryLink service={service} className="dock-inquiry">
         <ClipboardList size={19} aria-hidden="true" />
         <span>整理需求</span>
       </InquiryLink>
