@@ -46,7 +46,10 @@ export async function checkInquiry(page, base, width, output, browser) {
   await page.getByRole('button', { name: '複製詢問清單', exact: true }).click()
   await page.getByRole('button', { name: '已複製，可再次複製' }).waitFor()
   assert.deepEqual(await page.evaluate(() => window.__clipboardCopies), [expected])
-  assert.match(await page.locator('.inquiry-status').innerText(), /下一步.*LINE.*自行傳送/)
+  // P0 文案：複製成功後提示「開啟 LINE 官方帳號，貼上後附照片傳送」，
+  // 不再寫「自行傳送」；斷言跟著 P0 已審查的文案走，仍要求狀態
+  // 同時提到下一步、LINE 與附照片傳送。
+  assert.match(await page.locator('.inquiry-status').innerText(), /下一步.*LINE.*貼上後附照片傳送/)
   await space.fill('更新後的空間')
   assert.equal(await page.getByRole('button', { name: '複製詢問清單', exact: true }).count(), 1)
   // Editing while the OS clipboard prompt is pending must not claim the latest draft was copied.
@@ -117,7 +120,9 @@ async function checkFeedback(page, base, width, output, browser) {
     await page.setViewportSize({width:size,height:size === 390 ? 844 : 900})
     await page.goto(base + '/?p04-check=' + size + '#inquiry-checklist')
     const form = page.locator('.inquiry-form'), status = form.locator('.inquiry-status')
-    const button = form.locator('.checklist-actions button'), message = form.locator('.inquiry-message')
+    // P0 在 .checklist-actions 裡多加了一顆「重新填寫，清除已填內容」按鈕，
+    // 這裡要測的是複製按鈕，明確指 button.primary，不放寬任何斷言。
+    const button = form.locator('.checklist-actions button.primary'), message = form.locator('.inquiry-message')
     await form.waitFor()
     await form.locator('.inquiry-extra summary').click()
     const space = form.getByLabel('坪數／空間（選填）')
