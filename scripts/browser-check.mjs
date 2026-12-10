@@ -55,7 +55,7 @@ await run(async (page, base, width, output, browser) => {
   await page.getByRole('button', { name:'複製詢問清單' }).click()
   assert.match(await page.locator('.inquiry-checklist [role="status"]').innerText(), /無法自動複製/)
   assert.match(await page.locator('.inquiry-message').inputValue(), /裝潢清潔/)
-  await page.getByRole('link', { name:'開啟 LINE 貼上' }).click()
+  await page.getByRole('link', { name:'開啟 LINE 官方帳號' }).click()
   assert.equal((await page.evaluate(() => window.__trackLog)).filter(x => x.action === 'contact_click').length, 1)
   assert.equal(await page.locator('script[src*="googletagmanager"]').count(), 0)
   const noJs = await page.context().browser().newContext({ javaScriptEnabled:false, viewport:{ width, height:900 } })

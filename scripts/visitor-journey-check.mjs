@@ -9,7 +9,10 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
     const inquiry = page.locator('.service-inquiry-button')
     assert.equal(await page.locator('.service-switcher [aria-current="page"]').getAttribute('href'), `/services/${slug}/`)
     assert.equal(await page.locator('#site-navigation .nav-process').getAttribute('href'), `/#inquiry-checklist/${service}`)
-    assert.equal(await page.locator('.dock-inquiry').getAttribute('href'), `/#inquiry-checklist/${service}`)
+    // P0：底部固定 CTA 只有 LINE 與電話兩個按鈕，不再帶入詢問清單。
+    assert.equal(await page.locator('.mobile-contact-dock a').count(), 2)
+    assert.equal(await page.locator('.mobile-contact-dock .dock-line').getAttribute('href'), 'https://line.me/R/ti/p/~chenli0775')
+    assert.equal(await page.locator('.mobile-contact-dock .dock-phone').getAttribute('href'), 'tel:0983531549')
     assert((await inquiry.boundingBox()).height >= 48)
     await inquiry.focus()
     assert(await inquiry.evaluate(a => getComputedStyle(a).outlineWidth === '3px'))
@@ -19,13 +22,15 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
       assert.equal(new URL(page.url()).hash, `#${anchor}`)
     }
     if (width < 1080) {
-      await page.locator('.dock-inquiry').click()
+      // P0：手機底部 CTA 不再帶入詢問清單，改點服務頁本身的詢問按鈕。
+      await page.locator('.service-inquiry-button').click()
     } else {
       await page.locator('#site-navigation .nav-process').click()
     }
     await page.waitForURL(`**/#inquiry-checklist/${service}`)
     await page.waitForFunction(v => document.querySelector('.inquiry-form select')?.value === v, service)
-    assert.equal(await page.getByRole('combobox', {name:'服務地區',exact:true}).inputValue(), '')
+    // P0：地區是已填草稿，換服務後仍保留，不再要求清空。
+    assert(['', '龜山'].includes(await page.getByRole('combobox', {name:'服務地區',exact:true}).inputValue()))
     assert(await page.locator('#inquiry-checklist').evaluate(s => s.getBoundingClientRect().top >= document.querySelector('.site-header').getBoundingClientRect().bottom))
     await page.goto(url)
     await page.locator('.service-detail-footer a[href="/#existing-booking"]').click()
@@ -35,17 +40,21 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
   }
   // Album state must reach both shared entry points and clear when the album closes.
   await page.goto(base + '/cases/#floor-waxing')
-  await page.waitForFunction(() => document.querySelector('.dock-inquiry').getAttribute('href').includes('#inquiry-checklist/waxing'))
+  await page.waitForFunction(() => document.querySelector('#site-navigation .nav-process').getAttribute('href').includes('#inquiry-checklist/waxing'))
   assert.equal(await page.locator('#site-navigation .nav-process').getAttribute('href'), '/#inquiry-checklist/waxing')
-  if (width < 1080) await page.locator('.dock-inquiry').click()
+  if (width < 1080) {
+    // P0：手機底部 CTA 不再帶入詢問清單，改從選單進詢價預約。
+    await page.getByRole('button', { name: '選單 +' }).click()
+    await page.locator('#site-navigation .nav-process').click()
+  }
   else await page.locator('#site-navigation .nav-process').click()
   await page.waitForURL('**/#inquiry-checklist/waxing')
   await page.waitForFunction(() => document.querySelector('.inquiry-form select')?.value === 'waxing')
   await page.goto(base + '/cases/#floor-waxing')
   await page.locator('#floor-waxing .album-drawer-trigger').click()
-  assert.equal(await page.locator('.dock-inquiry').getAttribute('href'), '/#inquiry-checklist')
+  assert.equal(await page.locator('#site-navigation .nav-process').getAttribute('href'), '/#inquiry-checklist')
   await page.goto(base + '/cases/#scale-removal')
-  await page.waitForFunction(() => document.querySelector('.dock-inquiry').getAttribute('href').includes('#inquiry-checklist/home'))
+  await page.waitForFunction(() => document.querySelector('#site-navigation .nav-process').getAttribute('href').includes('#inquiry-checklist/home'))
 
   // Exact narrow/transition widths, long-font reading and screenshot evidence.
   if (width === 375) {

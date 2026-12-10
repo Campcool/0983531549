@@ -66,24 +66,33 @@ export async function checkInquiry(page, base, width, output, browser) {
   const privacy = await page.evaluate(() => ({
     logs: JSON.stringify(window.__trackLog),
     local: JSON.stringify(localStorage),
-    session: JSON.stringify(sessionStorage),
     url: location.href,
   }))
   assert.doesNotMatch(JSON.stringify(privacy), /測試空間|測試日期|測試備註|複製等待時修改/)
+  // P0：草稿只存在 sessionStorage（關閉分頁清除），重新整理後還原是設計，
+  // 所以這裡不把 sessionStorage 當成外洩；網址、localStorage 與追蹤事件仍不得出現客戶輸入。
+  assert.match(
+    await page.evaluate(() => window.sessionStorage.getItem('jjf-inquiry-draft-v1') || ''),
+    /複製等待時修改/,
+  )
   await page.reload()
   await service.waitFor()
   assert.equal(await service.inputValue(), 'renovation')
-  assert.equal(await area.inputValue(), '')
-  await page.locator('.inquiry-extra summary').click()
-  assert.equal(await space.inputValue(), '')
+  // P0：地區、坪數與日期在重新整理後從 sessionStorage 還原，不再清空。
+  assert.equal(await area.inputValue(), '龜山')
+  assert.equal(await space.inputValue(), '複製等待時修改')
   if (width < 1080) {
-    await page.locator('.mobile-contact-dock .dock-inquiry').click()
-    assert.equal(await service.inputValue(), 'renovation')
     const dock = page.locator('.mobile-contact-dock')
-    assert.equal(await dock.getByRole('link').count(), 3)
+    assert.equal(await dock.getByRole('link').count(), 2)
+    assert.equal(
+      await dock
+        .getByRole('link', { name: 'LINE 傳照片問價錢', exact: true })
+        .getAttribute('href'),
+      'https://line.me/R/ti/p/~chenli0775',
+    )
     for (const link of await dock.getByRole('link').all())
       assert(await link.evaluate((a) => a.getBoundingClientRect().height >= 44))
-    await dock.getByRole('link', { name: '電話', exact: true }).click()
+    await dock.getByRole('link', { name: '打電話 0983-531-549', exact: true }).click()
     assert.equal(
       (await page.evaluate(() => window.__trackLog)).filter(
         (e) => e.action === 'contact_click' && e.method === 'phone' && e.area === 'dock',
@@ -96,7 +105,8 @@ export async function checkInquiry(page, base, width, output, browser) {
   await caseInquiry.click()
   await page.waitForURL('**/#inquiry-checklist/commercial-kitchen')
   assert.equal(await service.inputValue(), 'commercial-kitchen')
-  assert.equal(await area.inputValue(), '')
+  // 地區是已填草稿，換服務後仍保留，不再清空。
+  assert.equal(await area.inputValue(), '龜山')
   assert.match(await page.locator('.inquiry-message').inputValue(), /商業廚房清潔/)
   await checkFeedback(page, base, width, output, browser)
 }
@@ -115,7 +125,7 @@ async function checkFeedback(page, base, width, output, browser) {
     await note.fill('P04隔離需求 ' + '浴室與廚房尚待確認。'.repeat(8) + 'X'.repeat(180))
     assert.equal(await status.getAttribute('data-state'), 'ready')
     await button.focus(); await page.keyboard.press('Tab')
-    assert(await form.getByRole('link', {name:'開啟 LINE 貼上'}).evaluate(e => getComputedStyle(e).outlineWidth === '3px'))
+    assert(await form.getByRole('link', {name:'開啟 LINE 官方帳號'}).evaluate(e => getComputedStyle(e).outlineWidth === '3px'))
     assert((await button.boundingBox()).height >= 44)
     await page.evaluate(() => {
       window.__p04Calls = []
@@ -187,7 +197,9 @@ async function checkFeedback(page, base, width, output, browser) {
     await page.waitForFunction(() => !document.querySelector('.checklist-actions button').disabled)
     assert(await page.locator('.inquiry-intro h2').evaluate(e => document.activeElement === e))
     assert.match(await message.inputValue(), /P04等待時修改reject/)
-    const privacy = await page.evaluate(() => JSON.stringify({url:location.href,local:localStorage,session:sessionStorage,events:window.__trackLog}))
+    // P0：草稿只存在 sessionStorage（關閉分頁清除），這裡只檢查網址、
+    // localStorage 與追蹤事件不得出現客戶輸入；sessionStorage 有草稿是設計。
+    const privacy = await page.evaluate(() => JSON.stringify({url:location.href,local:localStorage,events:window.__trackLog}))
     assert.doesNotMatch(privacy, /P04隔離需求|P04等待時修改|X{20}/)
     const copies = await page.evaluate(() => window.__trackLog.filter(x => x.action === 'inquiry_checklist_copy'))
     assert.equal(copies.length, 6, 'One event per completed attempt; no event from repeated disabled clicks')
