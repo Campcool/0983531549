@@ -45,7 +45,7 @@ export function ServiceApp({ slug }) {
       <div className="service-detail-columns">
         <div>
           <section id="service-scope"><h2>先確認哪些清潔範圍</h2><ul>{service.scope.map(text => <li key={text}>{text}</li>)}</ul></section>
-          <section id="service-cost" data-track-area="service_cost"><h2>費用怎麼評估</h2><p>{service.cost}</p><InquiryLink service={service.service}>整理{service.name}估價需求</InquiryLink></section>
+          <section id="service-cost" data-track-area="service_cost"><h2>費用怎麼評估</h2><p>{service.cost}</p>{service.priceRef ? <p className="service-price-ref">{service.priceRef}</p> : null}<InquiryLink service={service.service}>整理{service.name}估價需求</InquiryLink></section>
           <section id="service-faq"><h2>常見問題</h2>{service.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
         </div>
         <aside id="service-prepare" className="service-preparation">

@@ -1,6 +1,11 @@
 User-agent: *
 Allow: /
 
+# 舊詢問連結 ?service=xxx 是首頁重複網址（GSC 替代頁面 17 頁的來源），
+# 2026-12-10 起本站已改用 #inquiry-checklist/<service> 片段，不再產生 ?service=。
+# 此行只擋舊參數網址被爬，不影響首頁與服務頁。
+Disallow: /*?service=*
+
 # /cases/manage/ 不在這裡 Disallow：Disallow 會讓爬蟲根本讀不到那頁的
 # <meta name="robots" content="noindex, nofollow">，兩個設定會互相抵銷。
 # 頁面層級的 noindex 才是確定有效的那個，見 AI-README 陷阱 7。

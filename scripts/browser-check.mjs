@@ -3,7 +3,7 @@ import { checkInquiry } from './inquiry-check.mjs'
 import { checkVisitorJourney } from './visitor-journey-check.mjs'
 
 await run(async (page, base, width, output, browser) => {
-  for (const [slug, service] of [['home-cleaning', 'home'], ['post-renovation', 'renovation'], ['move-in-out', 'move-in']]) {
+  for (const [slug, service] of [['home-cleaning', 'home'], ['post-renovation', 'renovation'], ['move-in-out', 'move-in'], ['kitchen-grease', 'kitchen'], ['mold-removal', 'mold'], ['deep-cleaning', 'deep']]) {
     await page.goto(`${base}/services/${slug}/`)
     assert.equal(await page.locator('.service-detail-page h1').count(), 1)
     const breadcrumb = await page.locator('.service-breadcrumb').boundingBox()
@@ -13,7 +13,7 @@ await run(async (page, base, width, output, browser) => {
     await detail.locator('summary').focus(); await page.keyboard.press('Enter')
     assert.equal(await detail.getAttribute('open'), '')
     await page.getByRole('link', { name:'整理這項清潔需求', exact:true }).click()
-    await page.waitForURL(`**/?service=${service}#inquiry-checklist`)
+    await page.waitForURL(`**/#inquiry-checklist/${service}`)
     await page.waitForFunction(value => document.querySelector('.checklist-fields select')?.value === value, service)
   }
   await page.goto(base + '/')
@@ -124,4 +124,4 @@ await run(async (page, base, width, output, browser) => {
   await page.screenshot({ path:`${output}/${browser}-${width}-context-links.png` })
   await checkInquiry(page, base, width, output, browser)
   await checkVisitorJourney(page, base, width, output, browser)
-}, ['/', '/cases/', '/services/home-cleaning/', '/services/post-renovation/', '/services/move-in-out/'], 'dist')
+}, ['/', '/cases/', '/services/home-cleaning/', '/services/post-renovation/', '/services/move-in-out/', '/services/kitchen-grease/', '/services/mold-removal/', '/services/deep-cleaning/'], 'dist')

@@ -1,7 +1,7 @@
 import React from 'react'
 import { ArrowRight, Check, Copy } from 'lucide-react'
 import { track } from './analytics.js'
-import { inquiryServices, serviceLabel, validService } from './inquiry.js'
+import { inquiryServices, serviceFromLocation, serviceLabel, validService } from './inquiry.js'
 
 export function InquiryChecklist() {
   const [ready, setReady] = React.useState(false)
@@ -26,9 +26,9 @@ export function InquiryChecklist() {
   }
   React.useEffect(() => {
     setReady(true)
-    setService(validService(new URLSearchParams(window.location.search).get('service')))
+    setService(serviceFromLocation(window.location))
     const frame =
-      window.location.hash === '#inquiry-checklist' ? requestAnimationFrame(focusStart) : null
+      window.location.hash.startsWith('#inquiry-checklist') ? requestAnimationFrame(focusStart) : null
     const choose = (event) => {
       if (event.detail) setService(validService(event.detail))
       version.current++

@@ -25,7 +25,15 @@ export const validService = (value) => (inquiryServices.some(([id]) => id === va
 export const serviceLabel = (value) =>
   inquiryServices.find(([id]) => id === value)?.[1] || '尚未確定的清潔需求'
 export const inquiryHref = (service = '') =>
-  `${import.meta.env.BASE_URL}${validService(service) ? `?service=${service}` : ''}#inquiry-checklist`
+  `${import.meta.env.BASE_URL}#inquiry-checklist${validService(service) ? `/${service}` : ''}`
+
+// 讀取點：hash 片段帶 service（fragment 不產生獨立索引網址）。
+// 另保留舊 ?service= 只讀相容（舊 LINE／分享連結仍可預選），但本站不再產生它。
+export const serviceFromLocation = (location) => {
+  const fromHash = validService(location.hash.replace('#inquiry-checklist/', '').replace('#inquiry-checklist', ''))
+  if (fromHash) return fromHash
+  return validService(new URLSearchParams(location.search).get('service'))
+}
 
 export const albumServices = {
   'general-cleaning': 'renovation',

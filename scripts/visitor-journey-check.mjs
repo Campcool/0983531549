@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 
 // Runs only inside the existing isolated, externally blocked browser harness.
 export async function checkVisitorJourney(page, base, width, output, browser) {
-  const routes = [['home-cleaning', 'home'], ['post-renovation', 'renovation'], ['move-in-out', 'move-in']]
+  const routes = [['home-cleaning', 'home'], ['post-renovation', 'renovation'], ['move-in-out', 'move-in'], ['kitchen-grease', 'kitchen'], ['mold-removal', 'mold'], ['deep-cleaning', 'deep']]
   for (const [slug, service] of routes) {
     const url = `${base}/services/${slug}/`
     await page.goto(url)
     const inquiry = page.locator('.service-inquiry-button')
     assert.equal(await page.locator('.service-switcher [aria-current="page"]').getAttribute('href'), `/services/${slug}/`)
-    assert.equal(await page.locator('#site-navigation .nav-process').getAttribute('href'), `/?service=${service}#inquiry-checklist`)
-    assert.equal(await page.locator('.dock-inquiry').getAttribute('href'), `/?service=${service}#inquiry-checklist`)
+    assert.equal(await page.locator('#site-navigation .nav-process').getAttribute('href'), `/#inquiry-checklist/${service}`)
+    assert.equal(await page.locator('.dock-inquiry').getAttribute('href'), `/#inquiry-checklist/${service}`)
     assert((await inquiry.boundingBox()).height >= 48)
     await inquiry.focus()
     assert(await inquiry.evaluate(a => getComputedStyle(a).outlineWidth === '3px'))
@@ -23,7 +23,7 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
     } else {
       await page.locator('#site-navigation .nav-process').click()
     }
-    await page.waitForURL(`**/?service=${service}#inquiry-checklist`)
+    await page.waitForURL(`**/#inquiry-checklist/${service}`)
     await page.waitForFunction(v => document.querySelector('.inquiry-form select')?.value === v, service)
     assert.equal(await page.getByRole('combobox', {name:'服務地區',exact:true}).inputValue(), '')
     assert(await page.locator('#inquiry-checklist').evaluate(s => s.getBoundingClientRect().top >= document.querySelector('.site-header').getBoundingClientRect().bottom))
@@ -35,17 +35,17 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
   }
   // Album state must reach both shared entry points and clear when the album closes.
   await page.goto(base + '/cases/#floor-waxing')
-  await page.waitForFunction(() => document.querySelector('.dock-inquiry').getAttribute('href').includes('service=waxing'))
-  assert.equal(await page.locator('#site-navigation .nav-process').getAttribute('href'), '/?service=waxing#inquiry-checklist')
+  await page.waitForFunction(() => document.querySelector('.dock-inquiry').getAttribute('href').includes('#inquiry-checklist/waxing'))
+  assert.equal(await page.locator('#site-navigation .nav-process').getAttribute('href'), '/#inquiry-checklist/waxing')
   if (width < 1080) await page.locator('.dock-inquiry').click()
   else await page.locator('#site-navigation .nav-process').click()
-  await page.waitForURL('**/?service=waxing#inquiry-checklist')
+  await page.waitForURL('**/#inquiry-checklist/waxing')
   await page.waitForFunction(() => document.querySelector('.inquiry-form select')?.value === 'waxing')
   await page.goto(base + '/cases/#floor-waxing')
   await page.locator('#floor-waxing .album-drawer-trigger').click()
   assert.equal(await page.locator('.dock-inquiry').getAttribute('href'), '/#inquiry-checklist')
   await page.goto(base + '/cases/#scale-removal')
-  await page.waitForFunction(() => document.querySelector('.dock-inquiry').getAttribute('href').includes('service=home'))
+  await page.waitForFunction(() => document.querySelector('.dock-inquiry').getAttribute('href').includes('#inquiry-checklist/home'))
 
   // Exact narrow/transition widths, long-font reading and screenshot evidence.
   if (width === 375) {
@@ -68,7 +68,7 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
     await page.setViewportSize({width,height:900})
   }
   await page.goto(base + '/')
-  assert.equal(await page.locator('.service-guide').count(), 3)
+  assert.equal(await page.locator('.service-guide').count(), 6)
   for (const guide of await page.locator('.service-guide').all()) {
     assert(await guide.locator('h3').innerText())
     assert(await guide.locator('p').innerText())
@@ -84,7 +84,7 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
   for (const [slug, service] of routes) {
     await raw.goto(`${base}/services/${slug}/`)
     assert.equal(await raw.locator('.service-reading-nav a').count(), 4)
-    assert.equal(await raw.locator('.service-inquiry-button').getAttribute('href'), `/?service=${service}#inquiry-checklist`)
+    assert.equal(await raw.locator('.service-inquiry-button').getAttribute('href'), `/#inquiry-checklist/${service}`)
     await raw.locator('.service-reading-nav a[href="#service-cost"]').click()
     await waitForReadingPosition(raw, '#service-cost')
     console.log(`${browser}/${width}/${slug}: no-JS cost anchor settled`)
@@ -92,13 +92,13 @@ export async function checkVisitorJourney(page, base, width, output, browser) {
     // Follow the adjacent action after reading cost; separately test the opening CTA
     // on a fresh document, without competing offscreen smooth-scroll operations.
     await raw.locator('#service-cost .context-link').click()
-    await raw.waitForURL(`**/?service=${service}#inquiry-checklist`)
+    await raw.waitForURL(`**/#inquiry-checklist/${service}`)
     assert.equal(await raw.locator('.inquiry-form').count(), 0)
     assert(await raw.locator('.inquiry-fallback').isVisible())
     assert.match(await raw.locator('.inquiry-fallback a').getAttribute('href'), /chenli0775/)
     await raw.goto(`${base}/services/${slug}/`)
     await raw.locator('.service-inquiry-button').focus(); await raw.keyboard.press('Enter')
-    await raw.waitForURL(`**/?service=${service}#inquiry-checklist`)
+    await raw.waitForURL(`**/#inquiry-checklist/${service}`)
     assert(await raw.locator('.inquiry-fallback').isVisible())
   }
   await context.close()

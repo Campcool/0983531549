@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 // Customer-visible outcomes; all external destinations are blocked by browser-harness.
 export async function checkInquiry(page, base, width, output, browser) {
-  await page.goto(base + '/?service=unrecognised#inquiry-checklist')
+  await page.goto(base + '/#inquiry-checklist/unrecognised')
   const service = page.getByRole('combobox', { name: '清潔需求', exact: true })
   const area = page.getByRole('combobox', { name: '服務地區', exact: true })
   await service.waitFor()
@@ -31,7 +31,7 @@ export async function checkInquiry(page, base, width, output, browser) {
           document.querySelector('.site-header').getBoundingClientRect().bottom,
       ),
   )
-  assert.equal(new URL(page.url()).search, '?service=renovation')
+  assert.equal(new URL(page.url()).hash, '#inquiry-checklist/renovation')
   const expected = await page.locator('.inquiry-message').inputValue()
   assert.match(
     expected,
@@ -94,7 +94,7 @@ export async function checkInquiry(page, base, width, output, browser) {
   await page.goto(base + '/cases/#commercial-kitchen')
   const caseInquiry = page.locator('#commercial-kitchen .album-inquiry').first().getByRole('link')
   await caseInquiry.click()
-  await page.waitForURL('**/?service=commercial-kitchen#inquiry-checklist')
+  await page.waitForURL('**/#inquiry-checklist/commercial-kitchen')
   assert.equal(await service.inputValue(), 'commercial-kitchen')
   assert.equal(await area.inputValue(), '')
   assert.match(await page.locator('.inquiry-message').inputValue(), /商業廚房清潔/)
