@@ -54,7 +54,7 @@ export function ServiceApp({ slug }) {
           <InquiryLink service={service.service}>前往詢問清單</InquiryLink>
         </aside>
       </div>
-      <section className="service-arrangement" data-track-area="service_contact"><h2>服務地區與安排方式</h2><p>主要服務林口、龜山，另可先詢問台北市、新北市、桃園市與基隆市。傳照片、確認範圍與費用，再協調日期及到府安排。</p><p>透過 LINE 開始詢問後，請自行傳送照片及需求，收到回覆再確認預約。</p><div className="service-detail-actions"><InquiryLink service={service.service}>整理詢問需求</InquiryLink><a className="button line-primary" href="https://line.me/R/ti/p/~chenli0775" target="_blank" rel="noreferrer">LINE 傳照片詢問</a><a className="context-link" href="tel:0983531549">0983-531-549</a></div></section>
+      <section className="service-arrangement" data-track-area="service_contact"><h2>服務地區與安排方式</h2><p><a href="/areas/linkou/">林口到府清潔</a> ｜ <a href="/areas/guishan/">龜山到府清潔</a></p><p>潔淨坊在林口、龜山提供在地服務，到府範圍涵蓋台北市、新北市及桃園市。傳照片、確認範圍與費用，再協調日期及到府安排。</p><p>透過 LINE 開始詢問後，請自行傳送照片及需求，收到回覆再確認預約。</p><div className="service-detail-actions"><InquiryLink service={service.service}>整理詢問需求</InquiryLink><a className="button line-primary" href="https://line.me/R/ti/p/~chenli0775" target="_blank" rel="noreferrer">LINE 傳照片詢問</a><a className="context-link" href="tel:0983531549">0983-531-549</a></div></section>
       <nav className="service-related" aria-label="其他清潔服務"><h2>其他清潔需求</h2>{servicePages.filter(item => item.slug !== slug).map(item => <a key={item.slug} href={`/services/${item.slug}/`}>{item.name}</a>)}<a href="/cases/">完整案場相簿</a></nav>
     </main>
     <footer className="service-detail-footer"><p>潔淨坊清潔工作室｜新北市林口區仁愛路二段190號</p><a href="/#existing-booking">已安排服務的後續聯絡</a><a href="/">回首頁</a></footer>

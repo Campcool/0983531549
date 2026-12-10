@@ -220,12 +220,11 @@ const details = [
 // 工作室登記地就在新北市林口區，龜山緊鄰，這兩區是實際最常到府的範圍；
 // 對本地搜尋而言，「林口／龜山 × 清潔品項」也比籠統的四個縣市更有長尾價值。
 const serviceAreas = [
-  { name: '林口', primary: true },
-  { name: '龜山', primary: true },
+  { name: '林口', primary: true, href: '/areas/linkou/' },
+  { name: '龜山', primary: true, href: '/areas/guishan/' },
   { name: '台北市' },
   { name: '新北市' },
   { name: '桃園市' },
-  { name: '基隆市' },
 ]
 
 // Google 商家檔案（4.5 星／31 則評論／387+ 張相片）。
@@ -314,7 +313,7 @@ const faqs = [
   {
     question: '服務地區是哪裡？',
     answer:
-      '工作室在新北市林口區，林口與龜山是最常到府的範圍；台北、新北、桃園與基隆也可詢問。實際可到府地點仍以地址、日期與路程確認為準。',
+      '工作室在新北市林口區，林口與龜山是主要服務區。到府範圍涵蓋台北市、新北市及桃園市；實際地址、費用和日期請先傳照片確認。',
     links: [{ href: '#areas', label: '查看服務地區' }],
   },
 ]
@@ -354,7 +353,7 @@ export function App() {
           <div className="hero-copy">
             <p className="hero-location">
               <MapPin size={16} aria-hidden="true" />
-              林口・龜山到府清潔
+              林口・龜山在地清潔
             </p>
             <h1 id="hero-title" className="hero-title">
               <span className="hero-brand-name">把清潔交給我們</span>
@@ -362,9 +361,9 @@ export function App() {
             </h1>
             <div className="hero-lede">
               <p>
-                居家、退租入住、裝潢與重點清潔。
+                林口、龜山在地，雙北與大桃園皆可詢問到府。
                 <br />
-                從現場照片開始，先確認範圍與費用，再安排到府。
+                居家、退租入住、裝潢細清與重點清潔，先傳照片確認範圍、費用與可安排時段。
               </p>
             </div>
             <div className="hero-actions" data-track-area="hero">
@@ -378,7 +377,7 @@ export function App() {
               </a>
             </div>
             <p className="hero-reassurance">
-              不知道怎麼說？<InquiryLink>先回答 3 個問題，帶著文字跳 LINE</InquiryLink>
+              不知道怎麼說？<InquiryLink>回答 3 題，複製需求後到 LINE 詢價</InquiryLink>
             </p>
           </div>
           <figure className="hero-visual">
@@ -654,8 +653,8 @@ export function App() {
         </section>
 
         <section className="section area-section" id="areas">
-          <SectionIntro title="從林口出發，為你的空間整理。">
-            林口、龜山是最常到府的區域；台北、新北、桃園與基隆也可詢問。是否可安排，依地址、日期與路程確認。
+          <SectionIntro title="林口、龜山在地，雙北與桃園到府">
+            台北市、新北市與桃園市都可洽詢。請先提供行政區、現場照片與希望日期，讓我們確認服務範圍和可安排時段。
           </SectionIntro>
           <div className="area-grid" role="group" aria-label="服務地區">
             {serviceAreas.map((area) => (
@@ -664,8 +663,8 @@ export function App() {
                 key={area.name}
               >
                 <MapPin size={20} aria-hidden="true" />
-                <span>{area.name}</span>
-                {area.primary && <small>最常到府</small>}
+                <span>{area.href ? <a href={area.href}>{area.name}到府清潔</a> : area.name}</span>
+                {area.primary && <small>主要服務區</small>}
               </div>
             ))}
           </div>
@@ -717,7 +716,7 @@ export function App() {
           <div className="business-grid">
             <div className="business-info">
               <h2>潔淨坊清潔工作室</h2>
-              <p>林口・龜山・基隆・雙北・桃園</p>
+              <p>林口、龜山在地｜台北市、新北市、桃園市到府</p>
               <dl>
                 <div>
                   <dt>地址</dt>

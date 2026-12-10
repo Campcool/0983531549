@@ -104,12 +104,10 @@ $g.DrawString((U '6F54 6DE8 574A'), $fontBrand, $primary, 104, 268)
 $g.DrawString((U '6E05 6F54 5DE5 4F5C 5BA4'), $fontSub, $primary, 108, 364)
 $g.DrawString((U '4E7E 6DE8 FF0C 8B93 751F 6D3B 66F4 7F8E 597D FF01'), $fontBody, $secondary, 108, 438)
 
-# 2026-09-24 業主要求服務地區改為 林口、龜山、基隆、雙北、桃園（原為 基隆｜台北｜新北｜桃園）。
-# 五個地區排單行會把字級從 50px 壓到 38px，反而弱化業主最在意的這一行，所以改兩行 44px，
-# 膠囊高度 118 → 140，以下元素整體下移 22px。
+# 第一行保留林口與龜山在地定位，第二行說明雙北與桃園服務範圍。
 Fill-RoundRect $g 104 520 574 140 34 (New-Brush '#dff3ef')
-$g.DrawString((U '6797 53E3 FF5C 9F9C 5C71 FF5C 57FA 9686'), $fontArea, $primary, 124, 536)
-$g.DrawString((U '96D9 5317 FF5C 6843 5712'), $fontArea, $primary, 124, 596)
+$g.DrawString((U '6797 53E3 30FB 9F9C 5C71 5728 5730'), $fontArea, $primary, 124, 536)
+$g.DrawString((U '96D9 5317 30FB 6843 5712 5230 5E9C'), $fontArea, $primary, 124, 596)
 
 $g.DrawString((U '670D 52D9 5167 5BB9'), $fontSmall, $muted, 108, 706)
 

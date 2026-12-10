@@ -87,13 +87,11 @@ def build(font_dir, out_path=OUT):
     draw_text(d, (108, 364), '清潔工作室', f(44), primary)
     draw_text(d, (108, 438), '乾淨，讓生活更美好！', f(35), secondary)
 
-    # 服務地區。2026-09-24 業主要求從「基隆｜台北｜新北｜桃園」改成五個地區，
-    # 並把最常到府的林口、龜山放在第一行。五個地區單行排會把字級從 50px 壓到
-    # 38px，反而弱化業主最在意的這一行，所以改成兩行 44px。
+    # 第一行保留林口與龜山在地定位，第二行說明雙北與桃園服務範圍。
     area_font = f(44)
     round_rect(d, (104, 520, 574, 140), 34, fill='#dff3ef')
-    draw_text(d, (124, 536), '林口｜龜山｜基隆', area_font, primary)
-    draw_text(d, (124, 596), '雙北｜桃園', area_font, primary)
+    draw_text(d, (124, 536), '林口・龜山在地', area_font, primary)
+    draw_text(d, (124, 596), '雙北・桃園到府', area_font, primary)
 
     # 地區帶長高 22px，以下元素整體下移 22px
     draw_text(d, (108, 706), '服務內容', f(26), muted)
