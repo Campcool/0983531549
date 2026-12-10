@@ -5,6 +5,8 @@ import { hashServiceSegment, inquiryServices, serviceFromLocation, serviceLabel,
 
 const lineAccountUrl = 'https://line.me/R/ti/p/~chenli0775'
 const draftKey = 'jjf-inquiry-draft-v1'
+const inquiryAreas = ['林口', '龜山', '台北市', '新北市', '桃園市', '其他地區，先詢問']
+const oldAreaValues = { 台北: '台北市', 新北: '新北市', 桃園: '桃園市' }
 
 // P0：詢問流程只有 3 個問題（哪種清潔、哪一區／幾坪、希望哪天）。
 // 「特別想處理的位置」只是選填補充，收在摺疊區裡，不算第 4 個問題。
@@ -47,7 +49,10 @@ export function InquiryChecklist() {
   React.useEffect(() => {
     const draft = readDraft()
     if (draft) {
-      if (typeof draft.area === 'string') setArea(draft.area)
+      if (typeof draft.area === 'string') {
+        const restoredArea = oldAreaValues[draft.area] || draft.area
+        if (inquiryAreas.includes(restoredArea)) setArea(restoredArea)
+      }
       if (typeof draft.space === 'string') setSpace(draft.space)
       if (typeof draft.date === 'string') setDate(draft.date)
       if (typeof draft.note === 'string') setNote(draft.note)
@@ -113,6 +118,7 @@ export function InquiryChecklist() {
     } catch {
       // 忽略 storage 存取失敗，畫面上的欄位仍會清空。
     }
+    version.current++
     setService('')
     setArea('')
     setSpace('')
@@ -123,9 +129,6 @@ export function InquiryChecklist() {
     setStatus('已清除已填內容，可以重新填寫。')
   }
   const message = `您好，我想詢問${serviceLabel(service)}。\n地區：${area || '待確認'}\n坪數／空間：${space.trim() || '待補充'}\n希望日期：${date.trim() || '可再討論'}\n${note.trim() ? `補充：${note.trim()}\n` : ''}我會附上空間全景與髒污近照，請協助確認清潔範圍、費用與可安排時間。`
-  // 直接帶著文字跳 LINE（line.me/R/msg/text/?…），不用複製貼上。
-  // 官方帳號連結另外保留，萬一分享畫面找不到帳號時可以直接開。
-  const lineShareUrl = `https://line.me/R/msg/text/?${encodeURIComponent(message)}`
   async function copy() {
     if (copyPending.current) return
     copyPending.current = true
@@ -141,7 +144,7 @@ export function InquiryChecklist() {
       if (revision === version.current) {
         setCopied(true)
         setFeedback('copied')
-        setStatus('清單已複製。下一步：開啟 LINE 官方帳號，貼上後附照片傳送。')
+        setStatus('清單已複製。下一步：開啟潔淨坊 LINE，貼上後附照片傳送。')
       } else {
         outcome = 'changed_during_copy'
         setFeedback('changed')
@@ -152,7 +155,7 @@ export function InquiryChecklist() {
         box.current?.focus()
         box.current?.select()
         setFeedback('manual')
-        setStatus('無法自動複製，已選取文字。請長按或手動複製，再到 LINE 貼上。需求尚未送出。')
+        setStatus('無法自動複製，已選取文字。請長按或手動複製，再開啟潔淨坊 LINE 貼上。需求尚未送出。')
       } else {
         // A late rejection belongs to the old draft: do not select new text or
         // take focus from the field / service entry the customer is using.
@@ -177,8 +180,8 @@ export function InquiryChecklist() {
         <p>只要回答 3 個問題，其他不確定的地方可以留白。</p>
         <ol className="inquiry-path" aria-label="詢問步驟">
           <li>回答 3 個問題</li>
-          <li>點「LINE 傳照片問價錢」</li>
-          <li>在 LINE 附照片傳送</li>
+          <li>複製詢問清單</li>
+          <li>開啟潔淨坊 LINE，貼上文字並附照片</li>
         </ol>
         <p className="inquiry-privacy">
           填的內容只存在這台裝置的瀏覽器裡，關閉分頁後清除，不會放進網址，也不會傳送給任何人。傳送後，還需與潔淨坊確認費用與日期，才算完成預約。
@@ -205,7 +208,7 @@ export function InquiryChecklist() {
               問題 2：哪一區／幾坪？
               <select value={area} onChange={update(setArea)} aria-label="服務地區">
                 <option value="">請選擇／稍後補充</option>
-                {['林口', '龜山', '基隆', '台北', '新北', '桃園', '其他地區，先詢問'].map((x) => (
+                {inquiryAreas.map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
@@ -249,22 +252,6 @@ export function InquiryChecklist() {
             <textarea className="inquiry-message" ref={box} value={message} readOnly rows={7} />
           </label>
           <div className="checklist-actions">
-            <a
-              className="button line-primary"
-              href={lineShareUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              LINE 傳照片問價錢 <ArrowRight size={18} aria-hidden="true" />
-            </a>
-            <a
-              className="button secondary"
-              href={lineAccountUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              開啟 LINE 官方帳號 <ArrowRight size={18} aria-hidden="true" />
-            </a>
             <button className="button primary" type="button" onClick={copy} disabled={copying} aria-busy={copying}>
               {copied ? (
                 <Check size={18} aria-hidden="true" />
@@ -273,12 +260,20 @@ export function InquiryChecklist() {
               )}
               {copying ? '複製中…' : copied ? '已複製，可再次複製' : feedback === 'manual' ? '重試複製清單' : feedback === 'changed' ? '重新複製最新清單' : '複製詢問清單'}
             </button>
+            <a
+              className="button line-primary"
+              href={lineAccountUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              開啟潔淨坊 LINE <ArrowRight size={18} aria-hidden="true" />
+            </a>
             <button className="context-link" type="button" onClick={clearDraft}>
               重新填寫，清除已填內容
             </button>
           </div>
           <p className="inquiry-status" role="status" aria-atomic="true" data-state={feedback}>
-            {status || '點「LINE 傳照片問價錢」，文字會直接帶進 LINE，附照片後按傳送。也可以先複製文字備用。'}
+            {status || '先複製詢問清單，再開啟潔淨坊 LINE，貼上文字、附照片後由你按傳送。也可以不填清單，直接用 LINE 詢問。'}
           </p>
         </form>
       ) : (

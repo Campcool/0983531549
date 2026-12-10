@@ -7,7 +7,7 @@ for (const service of servicePages) {
     '@context': 'https://schema.org', '@graph': [
       { '@type': 'Service', '@id': `${url}#service`, name: service.name, url,
         description: service.description, provider: { '@id': 'https://jjf.tw/#business', '@type': 'HomeAndConstructionBusiness', name: '潔淨坊清潔工作室', url: 'https://jjf.tw/', telephone: '+886983531549' },
-        areaServed: ['新北市林口區', '桃園市龜山區', '台北市', '新北市', '桃園市', '基隆市'],
+        areaServed: ['新北市林口區', '桃園市龜山區', '台北市', '新北市', '桃園市'],
         termsOfService: service.cost },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: '潔淨坊清潔工作室', item: 'https://jjf.tw/' },

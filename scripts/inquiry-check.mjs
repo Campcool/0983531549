@@ -8,6 +8,7 @@ export async function checkInquiry(page, base, width, output, browser) {
   await service.waitFor()
   assert.equal(await service.inputValue(), '')
   assert.equal(await area.inputValue(), '')
+  assert.deepEqual(await area.locator('option').evaluateAll(options => options.map(x => x.value)), ['', '林口', '龜山', '台北市', '新北市', '桃園市', '其他地區，先詢問'])
   await page.locator('.inquiry-extra summary').click()
   const space = page.getByLabel('坪數／空間（選填）')
   await space.fill('測試空間二房')
@@ -46,9 +47,11 @@ export async function checkInquiry(page, base, width, output, browser) {
   await page.getByRole('button', { name: '複製詢問清單', exact: true }).click()
   await page.getByRole('button', { name: '已複製，可再次複製' }).waitFor()
   assert.deepEqual(await page.evaluate(() => window.__clipboardCopies), [expected])
-  // P0 文案：複製成功後提示「開啟 LINE 官方帳號，貼上後附照片傳送」，
-  // 不再寫「自行傳送」；斷言跟著 P0 已審查的文案走，仍要求狀態
-  // 同時提到下一步、LINE 與附照片傳送。
+  // Keep the generated message out of the outbound URL. The second step
+  // always opens the merchant contact, never a LINE recipient chooser.
+  const formLink = page.locator('.inquiry-form').getByRole('link', { name: '開啟潔淨坊 LINE', exact: true })
+  assert.equal(await formLink.getAttribute('href'), 'https://line.me/R/ti/p/~chenli0775')
+  assert.equal(await page.locator('.inquiry-form a[href*="/R/msg/text/"], .inquiry-form a[href*="/R/share"]').count(), 0)
   assert.match(await page.locator('.inquiry-status').innerText(), /下一步.*LINE.*貼上後附照片傳送/)
   await space.fill('更新後的空間')
   assert.equal(await page.getByRole('button', { name: '複製詢問清單', exact: true }).count(), 1)
@@ -130,7 +133,7 @@ async function checkFeedback(page, base, width, output, browser) {
     await note.fill('P04隔離需求 ' + '浴室與廚房尚待確認。'.repeat(8) + 'X'.repeat(180))
     assert.equal(await status.getAttribute('data-state'), 'ready')
     await button.focus(); await page.keyboard.press('Tab')
-    assert(await form.getByRole('link', {name:'開啟 LINE 官方帳號'}).evaluate(e => getComputedStyle(e).outlineWidth === '3px'))
+    assert(await form.getByRole('link', {name:'開啟潔淨坊 LINE'}).evaluate(e => getComputedStyle(e).outlineWidth === '3px'))
     assert((await button.boundingBox()).height >= 44)
     await page.evaluate(() => {
       window.__p04Calls = []
