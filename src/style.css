@@ -67,9 +67,9 @@ p strong { color: var(--color-ink-deep); }
 .header-action .brand-social-icon { width: 22px; height: 22px; }
 .brand-social-icon { flex-shrink: 0; object-fit: contain; }
 .line-primary .brand-social-icon, .dock-line img { padding: 2px; border-radius: 5px; background: white; }
-.mobile-contact-dock { position: fixed; inset: auto 0 0; z-index: 22; display: grid; grid-template-columns: 1fr .75fr 1.3fr; gap: 8px; padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); border-top: 1px solid var(--color-border); background: var(--color-surface-warm); }
+.mobile-contact-dock { position: fixed; inset: auto 0 0; z-index: 22; display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); border-top: 1px solid var(--color-border); background: var(--color-surface-warm); }
 .mobile-contact-dock a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 6px; font-size: 14px; font-weight: 700; text-decoration: none; }
-.dock-inquiry, .dock-phone { color: var(--color-primary-strong); background: var(--color-bg-soft); }
+.dock-phone { color: var(--color-primary-strong); background: var(--color-bg-soft); }
 .dock-line { color: white; background: var(--color-line); }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 13px 18px; border: 1px solid transparent; border-radius: 6px; font-weight: 700; line-height: 1.5; text-decoration: none; transition: background-color .16s ease, border-color .16s ease; }
 .button svg { flex-shrink: 0; }

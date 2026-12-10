@@ -370,7 +370,7 @@ export function App() {
             <div className="hero-actions" data-track-area="hero">
               <a className="button line-primary" href={lineUrl} target="_blank" rel="noreferrer">
                 <SocialBrandIcon type="line" size={21} />
-                LINE 傳照片詢問
+                LINE 傳照片，問價錢
                 <ArrowRight size={18} aria-hidden="true" />
               </a>
               <a className="button secondary" href="#needs">
@@ -378,7 +378,7 @@ export function App() {
               </a>
             </div>
             <p className="hero-reassurance">
-              還不確定怎麼說？<InquiryLink>幫我整理詢問清單</InquiryLink>
+              不知道怎麼說？<InquiryLink>先回答 3 個問題，帶著文字跳 LINE</InquiryLink>
             </p>
           </div>
           <figure className="hero-visual">
@@ -510,16 +510,16 @@ export function App() {
           <h2 id="price-preview-title">費用怎麼算（參考報價）</h2>
           <ul>
             <li>
-              <strong>居家清潔</strong>：基本 4 小時 $2,500 起、6 小時 $3,750、8 小時 $5,000，超過基本時數後每小時 $625（參考報價；實際價格以現場或客服報價為準）。
+              <strong>居家清潔</strong>：基本 4 小時 $2,500 起、6 小時 $3,750、8 小時 $5,000，超過基本時數後每小時 $625（參考報價；實際價格以現場或客服報價為準）。包含客廳、臥室、廚房、浴室的基本清潔與師傅自備的工具耗材；不包含冰箱或烤箱內部、冷氣拆洗等加購項目，先說清楚再安排。
             </li>
             <li>
-              <strong>裝潢細清</strong>：整體約 $400–$1,000／坪，輕整修約 $400–$600／坪、全室翻新約 $700–$1,000／坪，最低約 $6,000 起（參考報價；實際價格以現場或客服報價為準）。
+              <strong>裝潢細清</strong>：整體約 $400–$1,000／坪，輕整修約 $400–$600／坪、全室翻新約 $700–$1,000／坪，最低約 $6,000 起（參考報價；實際價格以現場或客服報價為準）。包含粉塵清除、櫃體內外、地面殘留與玻璃基本清潔；不包含家具搬運與大型垃圾清運，另行確認。
             </li>
             <li>
-              <strong>退租入住清潔</strong>：約 $200–$350／坪，最低約 $3,000 起；套房（10 坪以下）約 $2,500–$4,000（參考報價；實際價格以現場或客服報價為準）。
+              <strong>退租入住清潔</strong>：約 $200–$350／坪，最低約 $3,000 起；套房（10 坪以下）約 $2,500–$4,000（參考報價；實際價格以現場或客服報價為準）。包含全室、廚房、浴廁與窗框的基本清潔；不包含垃圾清運與油漆修補，另行確認。
             </li>
             <li>
-              <strong>大掃除</strong>：約 $200–$350／坪，最低約 $3,500 起（參考報價；實際價格以現場或客服報價為準）。
+              <strong>大掃除</strong>：約 $200–$350／坪，最低約 $3,500 起（參考報價；實際價格以現場或客服報價為準）。包含全室深層清潔、死角溝縫、窗框與陽台；不包含垃圾清運與特殊材質處理，先傳照片確認。
             </li>
           </ul>
           <p>
@@ -703,9 +703,9 @@ export function App() {
           <div className="final-actions">
             <a className="button line-primary" href={lineUrl} target="_blank" rel="noreferrer">
               <SocialBrandIcon type="line" size={21} />
-              LINE 傳照片詢問
+              LINE 傳照片，問價錢
             </a>
-            <InquiryLink className="button dark-secondary">先整理詢問清單</InquiryLink>
+            <InquiryLink className="button dark-secondary">先回答 3 個問題</InquiryLink>
           </div>
         </section>
 
