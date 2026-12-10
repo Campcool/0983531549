@@ -341,6 +341,11 @@ intrinsic size 的 `loading="lazy"` 圖片高度為 0；IntersectionObserver 永
 
 ## 5. 待辦清單（2026-09-10 稽核產出，依施工順序排列）
 
+### 2026-12-10 UI/UX P0 合併後 CI 修復待辦
+
+- P0 已合併（main `59f59e0`），但 Deploy run 48537830758 的 build job 在「Verify production artifact core flows」（`pnpm test:browser`）失敗，正式站仍是舊版。修復分支 `ci-fix-20261210` 待 PR 與 CI 三引擎驗證，通過後再合併、部署、正式連線核對。
+- 未驗延續：本機只驗了 Chromium 375／768／1440（Firefox／WebKit 瀏覽器在本機下載不到，以 GitHub Actions 為準）；真機／LINE webview、客服實際收件、GSC／商家後台、自有GA4 ID與營運成效。
+
 ### 2026-11-29 本輪待辦
 
 - 已實作：三服務頁閱讀導航／主操作／服務切換、首頁摘要、共用header與dock帶服務、相簿開閉狀態對應、已安排服務的後續聯絡；本機lint／build／素材／搜尋產物通過。
@@ -502,6 +507,20 @@ Measurement ID 會出現在前端原始碼裡，這是 GA4 的正常設計，**�
 ---
 
 ## 6. 進度紀錄（倒序）
+
+### 2026-12-10 UI/UX P0 合併後 CI 修復（未合併，分支 `ci-fix-20261210`）
+
+- 基準 main `59f59e0`（P0 合併）。Deploy run 48537830758 的 build job 在「Verify production artifact core flows」（`pnpm test:browser` → `checkInquiry`）失敗，exit code 1；Lint、Build、Validate 已通過。
+- 根本原因有三處，都是 P0 改了產品行為／文案卻漏改對應的測試契約：
+  1. P0 把詢問草稿改成 sessionStorage（`jjf-inquiry-draft-v1`），重新整理會還原；`InquiryChecklist.jsx` 掛載時 `serviceFromLocation(...) || validService(draft?.service)`，而 `serviceFromLocation` 對 `#inquiry-checklist/unrecognised` 與 `#inquiry-checklist` 都回傳 `''`，無法區分「沒有指定服務」與「指定了無效服務」，無效 hash 也會 fallback 到草稿（當時草稿是 renovation），`inquiry-check.mjs` 開頭「無效連結應為空白服務」的斷言就失敗。更關鍵的是同頁只換 hash 不會重新掛載，只修掛載時不夠。
+  2. P0 把複製成功狀態改成「下一步：開啟 LINE 官方帳號，貼上後附照片傳送。」，但 `inquiry-check.mjs:49` 的 regex 還在等舊文案 `/下一步.*LINE.*自行傳送/`。
+  3. P0 在 `.checklist-actions` 多加一顆「重新填寫，清除已填內容」按鈕，`checkFeedback` 的 `form.locator('.checklist-actions button')` 變成 strict mode violation（2 顆按鈕）。
+- 修法（測試本身沒有放水）：
+  - `src/inquiry.js` 新增 `hashServiceSegment(location)`：`#inquiry-checklist`／`#inquiry-checklist/` → `null`，`#inquiry-checklist/renovation` → `'renovation'`，`#inquiry-checklist/unrecognised` → `'unrecognised'`，其他 hash → `null`。
+  - `src/InquiryChecklist.jsx` 掛載時：網址明確帶服務（hash 段或 `?service=` 參數）優先於草稿，只有完全沒指定服務時才還原草稿；另加 `hashchange` 監聽，hash 明確帶服務段時按網址重設服務（無效段 → 空白），無服務段時不動。地區、坪數、日期、備註仍照 P0 從草稿還原。`?service=` 不再產生，`robots.txt` 的 `Disallow: /*?service=*` 不動，價格與參考報價標示維持 P0 版本，客戶可見頁面沒有潔美淨。
+  - `scripts/inquiry-check.mjs:49` 的 regex 改成跟 P0 已審查文案一致的 `/下一步.*LINE.*貼上後附照片傳送/`（仍要求同時提到下一步、LINE 與附照片傳送）；`checkFeedback` 的複製按鈕 locator 明確指 `button.primary`。
+- 驗證：本機 `pnpm lint`、`pnpm build` 通過；邏輯單元驗證（hash 段／掛載組合 11 例）全過；Chromium 375／768／1440 用 repo 自身的 `checkInquiry`（含 P04 375／320／390）與 `checkVisitorJourney` 實跑全過、無 page error。限制：本機 Playwright 下載被擋，Chromium headless shell 是手動從 chrome-for-testing 公開桶裝的 153.0.8010.12，Firefox／WebKit 未在本機驗，以 GitHub Actions 三引擎為準；另 `/tmp` 只有 512M，依賴安裝與瀏覽器暫存改放在 workspace。
+- 未合併、未部署：修復在分支 `ci-fix-20261210`，待 PR 過 CI 再合併；合併後仍須看 Deploy 與正式站。
 
 ### 2026-11-29 訪客服務閱讀與跨頁接續
 

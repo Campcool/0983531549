@@ -35,6 +35,19 @@ export const serviceFromLocation = (location) => {
   return validService(new URLSearchParams(location.search).get('service'))
 }
 
+// 區分「hash 明確帶了一個服務段」和「hash 完全沒有帶服務段」：
+// '#inquiry-checklist' -> null（沒有段），'#inquiry-checklist/' -> null，
+// '#inquiry-checklist/renovation' -> 'renovation'，
+// '#inquiry-checklist/unrecognised' -> 'unrecognised'（無效段也算有指定，
+// 呼叫端應視為明確指定、不要 fallback 到草稿）。
+// 其他 hash（非詢問清單）一律回傳 null。
+export const hashServiceSegment = (location) => {
+  const hash = location.hash || ''
+  if (!hash.startsWith('#inquiry-checklist')) return null
+  const segment = hash.slice('#inquiry-checklist'.length).replace(/^\//, '')
+  return segment ? segment : null
+}
+
 export const albumServices = {
   'general-cleaning': 'renovation',
   'garbage-clearance': 'clearance',

@@ -1,7 +1,7 @@
 import React from 'react'
 import { ArrowRight, Check, Copy } from 'lucide-react'
 import { track } from './analytics.js'
-import { inquiryServices, serviceFromLocation, serviceLabel, validService } from './inquiry.js'
+import { hashServiceSegment, inquiryServices, serviceFromLocation, serviceLabel, validService } from './inquiry.js'
 
 const lineAccountUrl = 'https://line.me/R/ti/p/~chenli0775'
 const draftKey = 'jjf-inquiry-draft-v1'
@@ -52,7 +52,24 @@ export function InquiryChecklist() {
       if (typeof draft.date === 'string') setDate(draft.date)
       if (typeof draft.note === 'string') setNote(draft.note)
     }
-    setService(serviceFromLocation(window.location) || validService(draft?.service || ''))
+    // 服務預選：網址明確帶的服務（即使是無效段）優先於草稿；
+    // 只有網址完全沒有指定服務時，才還原草稿的 service。
+    // 這樣 #inquiry-checklist/unrecognised 不會被舊草稿預選成 renovation，
+    // 而 #inquiry-checklist（無段）重新整理後仍會還原草稿。
+    const hashService = hashServiceSegment(window.location)
+    const queryService = new URLSearchParams(window.location.search).get('service')
+    const hasExplicitService = hashService !== null || queryService !== null
+    const fromLocation = serviceFromLocation(window.location)
+    setService(fromLocation || (hasExplicitService ? '' : validService(draft?.service || '')))
+    // 同頁只換 hash 不會重新掛載（例如從首頁直接跳到
+    // #inquiry-checklist/unrecognised），所以也要監聽 hashchange：
+    // hash 明確帶服務段時就按網址重設服務（無效段 → 空白），
+    // 沒有服務段時不動（保留目前已選的服務與草稿）。
+    const syncServiceFromHash = () => {
+      if (hashServiceSegment(window.location) === null) return
+      setService(serviceFromLocation(window.location))
+    }
+    window.addEventListener('hashchange', syncServiceFromHash)
     setHydrated(true)
     setReady(true)
     const frame =
@@ -71,6 +88,7 @@ export function InquiryChecklist() {
     return () => {
       if (frame !== null) cancelAnimationFrame(frame)
       window.removeEventListener('inquiry:choose', choose)
+      window.removeEventListener('hashchange', syncServiceFromHash)
     }
   }, [])
   // 草稿只在填寫後寫入 sessionStorage；重新整理會還原，關閉分頁就清除。
