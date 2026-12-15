@@ -92,7 +92,7 @@ export async function checkInquiry(page, base, width, output, browser) {
     assert.equal(await dock.getByRole('link').count(), 2)
     assert.equal(
       await dock
-        .getByRole('link', { name: 'LINE 傳照片問價錢', exact: true })
+        .getByRole('link', { name: 'LINE 詢價', exact: true })
         .getAttribute('href'),
       'https://line.me/R/ti/p/~chenli0775',
     )
