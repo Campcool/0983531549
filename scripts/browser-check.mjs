@@ -1,4 +1,5 @@
 import { run, assert } from './browser-harness.mjs'
+import { checkContactDock } from './contact-dock-check.mjs'
 import { checkInquiry } from './inquiry-check.mjs'
 import { checkVisitorJourney } from './visitor-journey-check.mjs'
 
@@ -135,4 +136,5 @@ await run(async (page, base, width, output, browser) => {
   await page.goto(base + '/')
   await checkInquiry(page, base, width, output, browser)
   await checkVisitorJourney(page, base, width, output, browser)
+  await checkContactDock(page, base, width, output, browser)
 }, ['/', '/cases/', '/services/home-cleaning/', '/services/post-renovation/', '/services/move-in-out/', '/services/kitchen-grease/', '/services/mold-removal/', '/services/deep-cleaning/'], 'dist')

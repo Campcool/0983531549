@@ -15,11 +15,11 @@ export function ContactDock() {
         rel="noreferrer"
       >
         <img src={`${import.meta.env.BASE_URL}brand/icon-line.svg`} width="20" height="20" alt="" />
-        <span>LINE 傳照片問價錢</span>
+        <span>LINE 詢價</span>
       </a>
-      <a className="dock-phone" href="tel:0983531549">
-        <Phone size={19} aria-hidden="true" />
-        <span>打電話 0983-531-549</span>
+      <a className="dock-phone" href="tel:0983531549" aria-label="打電話 0983-531-549">
+        <span className="dock-phone-label"><Phone size={17} aria-hidden="true" />打電話</span>
+        <span className="dock-phone-number">0983-531-549</span>
       </a>
     </nav>
   )
