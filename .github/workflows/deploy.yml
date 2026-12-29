@@ -89,7 +89,7 @@ jobs:
   webkit-media:
     # WebKit media codecs depend on the OS; official Playwright guidance recommends macOS for video.
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -100,9 +100,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build and validate public artifact
         run: pnpm build && node scripts/validate-artifact.mjs && node scripts/check-search.mjs dist
+      - name: Cache native WebKit engine
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/ms-playwright
+          key: playwright-webkit-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install fixed native WebKit engine
-        timeout-minutes: 5
-        run: pnpm exec playwright install webkit
+        timeout-minutes: 10
+        run: pnpm exec playwright install webkit || pnpm exec playwright install webkit
       - name: WebKit core flows and real MP4 playback
         env:
           BROWSERS: webkit
